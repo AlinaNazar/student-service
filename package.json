@@ -1,5 +1,5 @@
 {
-  "name": "student-service1",
+  "name": "student-service",
   "version": "1.0.0",
   "description": "student web service",
   "main": "index.js",
