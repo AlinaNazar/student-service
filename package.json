@@ -1,0 +1,22 @@
+{
+  "name": "student-service1",
+  "version": "1.0.0",
+  "description": "student web service",
+  "main": "index.js",
+  "scripts": {
+    "start": "cross-env PORT=8000 node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "keywords": [],
+  "author": "Alina",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "cross-env": "^10.1.0",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "dotenv": "^17.3.1",
+    "nodemon": "^3.1.14"
+  }
+}
