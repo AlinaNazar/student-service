@@ -1,58 +1,56 @@
-import {Student} from "../model/student.js";
-const students = new Map();
+let collection;
 
-export const addStudent = ({id, name, password}) => {
-    if(students.has(id)) {
+export const init = db => collection = db.collection('college');
+
+export const addStudent = async ({id, name, password}) => {
+    const existingStudent = await collection.findOne({_id: id});
+    if (existingStudent) {
         return false;
     }
-    students.set(id, new Student(id, name, password));
+    await collection.insertOne({_id: id, name, password, scores: {}});
     return true;
 }
 
-export const findStudent = (id) => {
-   return  students.get(id)
+export const findStudent = async (id) => {
+    return renameId(await collection.findOne({_id: id}));
 };
 
-export const deleteStudent = (id) => {
-    const student = students.get(id);
+export const deleteStudent = async (id) => {
+    return renameId(await collection.findOneAndDelete({_id: id}));
+}
+
+export const updateStudent = async (id, data) => {
+    return renameId(await collection.findOneAndUpdate(
+        {_id: id},
+        {$set: data},
+        {returnDocument: 'after'}
+    ));
+}
+
+export const addScore = async (id, exam, score) => {
+    return renameId(await collection.findOneAndUpdate(
+        {_id: id},
+        {$set: {[`scores.${exam}`]: score}},
+        {returnDocument: 'after'}));
+}
+
+export const findByName = async (name) => {
+    return (await collection.find({name}).toArray()).map(renameId);
+}
+
+export const countByNames = async (names) => {
+   // return (await collection.find({name: {$in: names}}).toArray()).length;
+    return (await collection.countDocuments({name: {$in: names}}));
+}
+
+export const findByMinScore = async (exam, minScore) => {
+    return (await collection.find({[`scores.${exam}`]: {$gte: minScore}}).toArray()).map(renameId);
+}
+
+function renameId(student) {
     if (student) {
-        students.delete(id);
-        return student;
+        student.id = student._id;
+        delete student._id;
     }
-}
-
-export const updateStudent = (id, data) => {
-    const student = students.get(id);
-    if (student) {
-        // students.set(id, {...student,...data});
-        // return students.get(id);
-        Object.assign(student, data);
-        return student;
-    }
-}
-
-export const addScore = (id, exam, score) => {
-    const student = students.get(id);
-    if(student) {
-        student.scores[exam] = score;
-        return true;
-    }
-    return false;
-}
-
-export const findByName = (name) => {
-//     return [...students.values()].filter(s => s.name.toLowerCase() === name.toLowerCase()).map(({password, ...studentWithoutPassword
-// }) => studentWithoutPassword);
-return Array.from(students.values()).filter(student => student.name.toLowerCase()
-    === name.toLowerCase());
-
-}
-
-export  const countByNames = (names) => {
-  names = names.map(name => name.toLowerCase());
-  return Array.from(students.values()).filter(s => names.includes(s.name.toLowerCase())).length;
-}
-
-export  const findByMinScore = (exam, minScore) => {
-    return Array.from(students.values()).filter(s => s.scores[exam] >= minScore);
+    return student;
 }
