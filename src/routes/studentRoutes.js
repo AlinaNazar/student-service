@@ -1,4 +1,4 @@
-import {Router} from 'express';
+import { Router } from "express";
 import {
     addScore,
     addStudent, countByNames,
@@ -17,6 +17,6 @@ router.patch('/student/:id', updateStudent);
 router.patch('/score/student/:id', addScore);
 router.get('/students/name/:name', findByName);
 router.get('/quantity/students', countByNames);
-router.get('/students/exam/:exam/minScore/:minScore', findByMinScore);
+router.get('/students/exam/:exam/minscore/:minScore', findByMinScore);
 
 export default router;
