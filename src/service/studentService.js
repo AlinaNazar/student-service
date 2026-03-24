@@ -11,13 +11,13 @@ export const addStudent = async ({id, name, password}) => {
 export const findStudent = async (id) => await repo.findStudentById(id);
 
 
-export const deleteStudent = async (id) =>  await repo.deleteStudentById(id);
+export const deleteStudent = async (id) => await repo.deleteStudentById(id);
 
 export const updateStudent = async (id, data) => {
-    const student = (await repo.updateStudent(id, data)).toObject();
-    if (student) {
-        student.scores = undefined;
-    }
+    const updStudent = (await repo.updateStudent(id, data));
+    if (!updStudent) return null;
+    const student = updStudent.toObject();
+    student.scores = undefined;
     return student;
 }
 
